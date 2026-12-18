@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Binära Tal • İkili Sayılar Oyun & Simülatör</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #273549;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --gold: #facc15;
+    --green: #22c55e;
+    --red: #ef4444;
+    --orange: #f97316;
+    --purple: #a855f7;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px;
+  }
+  header {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border-bottom: 1px solid #334155; padding: 12px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .brand { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: var(--gold); }
+  .top-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    background: var(--card2); border: 1px solid #334155; color: var(--text);
+    padding: 6px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pill.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .pill.teacher { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .pill.glossary { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .stats-bar {
+    display: flex; justify-content: center; gap: 16px; padding: 8px 14px;
+    background: #162032; font-size: 0.9rem; flex-wrap: wrap; border-bottom: 1px solid #1e293b;
+  }
+  .stat { font-weight: 700; }
+  .stat b { color: var(--gold); }
+  .tabs {
+    display: flex; gap: 8px; padding: 12px 14px; overflow-x: auto;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; max-width: 1100px; margin: 0 auto;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto; background: var(--card); color: var(--muted); border: 1px solid #334155;
+    padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    transition: all .15s;
+  }
+  .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  main { max-width: 920px; margin: 6px auto 0; padding: 0 14px; }
+  .panel {
+    background: var(--card); border: 1px solid #334155; border-radius: var(--radius);
+    padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+  .panel-title { margin: 0 0 6px; font-size: 1.25rem; }
+  .panel-sub { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; }
+  .lamps {
+    display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 18px 0;
+  }
+  .lamp {
+    width: 72px; padding: 10px 6px; border-radius: 14px; background: #0f172a;
+    border: 2px solid #334155; text-align: center; cursor: pointer; user-select: none;
+    transition: transform .1s, border-color .15s, box-shadow .15s;
+  }
+  .lamp:active { transform: scale(0.95); }
+  .lamp.on {
+    background: #2b2408; border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+  }
+  .lamp.readonly { cursor: default; }
+  .lamp .w { font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  .lamp.on .w { color: #fde047; }
+  .lamp .bulb { font-size: 1.6rem; line-height: 1.1; }
+  .lamp .bit { font-size: 1.45rem; font-weight: 900; margin-top: 2px; color: var(--muted); }
+  .lamp.on .bit { color: var(--gold); }
+  .big-target {
+    text-align: center; font-size: 2.6rem; font-weight: 900; color: var(--accent);
+    background: #0f172a; border-radius: 14px; padding: 14px; margin: 12px 0;
+    border: 1px solid #334155;
+  }
+  .row-center { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+  .btn {
+    border: none; border-radius: 12px; padding: 11px 18px; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; color: #fff; background: #334155; transition: opacity .15s, transform .1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #0f172a; }
+  .btn-green { background: var(--green); color: #052e16; }
+  .btn-orange { background: var(--orange); }
+  .btn-purple { background: var(--purple); }
+  .btn-red { background: var(--red); }
+  input[type="text"], input[type="number"], select {
+    background: #0f172a; color: var(--text); border: 2px solid #334155;
+    border-radius: 12px; padding: 10px 14px; font-size: 1.1rem; font-weight: 700;
+    outline: none; text-align: center;
+  }
+  input:focus { border-color: var(--accent); }
+  .keypad {
+    display: grid; grid-template-columns: repeat(6, minmax(42px, 58px));
+    gap: 8px; justify-content: center; margin: 12px 0;
+  }
+  .keypad button {
+    padding: 12px 0; border-radius: 10px; border: 1px solid #334155;
+    background: var(--card2); color: var(--text); font-size: 1.1rem; font-weight: 800; cursor: pointer;
+  }
+  .keypad button:active { background: var(--accent); color: #0f172a; }
+  .feedback {
+    text-align: center; padding: 12px; border-radius: 12px; margin-top: 12px;
+    font-weight: 700; min-height: 46px; display: flex; align-items: center; justify-content: center;
+  }
+  .feedback.ok { background: rgba(34,197,94,0.18); border: 1px solid var(--green); color: #86efac; }
+  .feedback.err { background: rgba(239,68,68,0.18); border: 1px solid var(--red); color: #fca5a5; }
+  .feedback.info { background: rgba(56,189,248,0.15); border: 1px solid var(--accent); color: #bae6fd; }
+  .math-grid { display: inline-flex; flex-direction: column; gap: 6px; background: #0f172a; padding: 16px; border-radius: 14px; border: 1px solid #334155; }
+  .math-row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+  .mcell {
+    width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; font-size: 1.35rem; font-weight: 900; background: #1e293b;
+  }
+  .mcell.carry { height: 34px; font-size: 0.95rem; background: #1e1b4b; border: 1px dashed #818cf8; color: #a5b4fc; cursor: pointer; }
+  .mcell.carry.on { background: var(--purple); color: #fff; border-style: solid; }
+  .mcell.ans { border: 2px solid var(--accent); cursor: pointer; color: var(--muted); }
+  .mcell.ans.on { background: var(--gold); color: #0f172a; border-color: var(--gold); }
+  .mcell.op { background: transparent; color: var(--orange); width: 28px; }
+  .divider-line { height: 3px; background: #475569; margin: 4px 0; border-radius: 2px; }
+  .pixel-wrap { display: flex; gap: 20px; justify-content: center; align-items: flex-start; flex-wrap: wrap; margin: 14px 0; }
+  .pixel-grid { display: grid; grid-template-columns: auto repeat(5, 48px); gap: 6px; align-items: center; }
+  .px-code { font-family: monospace; font-size: 1.05rem; font-weight: 800; color: var(--gold); padding-right: 8px; }
+  .px-cell {
+    width: 48px; height: 48px; border-radius: 8px; background: #0f172a; border: 2px solid #334155;
+    cursor: pointer; transition: background .12s;
+  }
+  .px-cell.on { background: var(--accent); border-color: #bae6fd; box-shadow: 0 0 10px rgba(56,189,248,0.4); }
+  .cipher-cards { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0; }
+  .ccard {
+    background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px;
+    text-align: center; min-width: 82px;
+  }
+  .ccard .ch { font-size: 1.4rem; font-weight: 900; color: var(--gold); }
+  .ccard .num { font-size: 0.78rem; color: var(--muted); }
+  .ccard .bin { font-family: monospace; font-size: 1rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+    align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid #475569; border-radius: 18px;
+    max-width: 540px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px;
+  }
+  .toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 0; border-bottom: 1px solid #334155; font-size: 0.94rem;
+  }
+  .switch {
+    width: 48px; height: 26px; border-radius: 999px; background: #475569;
+    position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0;
+  }
+  .switch.on { background: var(--green); }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+    border-radius: 50%; background: #fff; transition: transform .2s;
+  }
+  .switch.on::after { transform: translateX(22px); }
+  .qbank-list { display: grid; gap: 10px; margin-top: 12px; }
+  .qitem {
+    background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .qitem.solved { border-color: var(--green); background: rgba(34,197,94,0.08); }
+  .duel-scores { display: flex; justify-content: space-around; gap: 10px; margin-bottom: 14px; }
+  .pbox {
+    flex: 1; background: #0f172a; border: 2px solid #334155; border-radius: 14px;
+    padding: 12px; text-align: center;
+  }
+  .pbox.turn { border-color: var(--gold); box-shadow: 0 0 14px rgba(250,204,21,0.25); }
+  @media (max-width: 560px) {
+    .lamp { width: 52px; padding: 8px 4px; }
+    .lamp .bulb { font-size: 1.25rem; }
+    .lamp .bit { font-size: 1.2rem; }
+    .mcell { width: 38px; height: 38px; font-size: 1.1rem; }
+    .px-cell { width: 40px; height: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">💡 <span>Binära Tal</span> • İkili Sayılar</div>
+  <div class="top-controls">
+    <button class="pill" id="langBtn" onclick="cycleLang()">🌐 TR + SV</button>
+    <button class="pill" id="bit4" onclick="setBits(4)">4-bit</button>
+    <button class="pill active" id="bit5" onclick="setBits(5)">5-bit</button>
+    <button class="pill" id="bit6" onclick="setBits(6)">6-bit</button>
+    <button class="pill glossary" onclick="openModal('glossaryModal')">📖 Sözlük</button>
+    <button class="pill teacher" onclick="openModal('teacherModal')">⚙️ Öğretmen Paneli</button>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat">⭐ <span data-tr="Puan" data-sv="Poäng"></span>: <b id="scoreVal">0</b></div>
+  <div class="stat">🔥 <span data-tr="Seri" data-sv="Svit"></span>: <b id="streakVal">0</b></div>
+  <div class="stat" id="timerBox" style="display:none;">⏱️ <span data-tr="Süre" data-sv="Tid"></span>: <b id="timerVal">60</b>s</div>
+</div>
+
+<nav class="tabs" id="tabBar"></nav>
+<main id="app"></main>
+
+<!-- ÖĞRETMEN PANELİ -->
+<div class="modal-bg" id="teacherModal" onclick="if(event.target===this)closeModal('teacherModal')">
+  <div class="modal">
+    <h2 style="margin-top:0;">⚙️ Öğretmen Kontrol Paneli (Lärarpanel)</h2>
+    <p style="color:var(--muted);font-size:0.9rem;margin-top:-6px;">
+      Derste göstermek istediğin modları ve yardımcıları tek tıkla açıp kapatabilirsin.
+    </p>
+    <div id="teacherOptions"></div>
+    <div class="row-center" style="margin-top:16px;">
+      <button class="btn btn-green" onclick="closeModal('teacherModal')">Kaydet & Kapat (Spara)</button>
+    </div>
+  </div>
+</div>
+
+<!-- SÖZLÜK -->
+<div class="modal-bg" id="glossaryModal" onclick="if(event.target===this)closeModal('glossaryModal')">
+  <div class="modal">
+    <h2 style="margin-top:0;">📖 Türkçe – İsveççe Sözlük (Ordlista)</h2>
+    <div class="toggle-row"><b>İkili sayılar</b><span>Binära tal (Tvåbas)</span></div>
+    <div class="toggle-row"><b>Onluk sayılar</b><span>Decimala tal (Tiobas)</span></div>
+    <div class="toggle-row"><b>Açık / Kapalı (1 / 0)</b><span>På / Av</span></div>
+    <div class="toggle-row"><b>Basamak değeri</b><span>Platsvärde</span></div>
+    <div class="toggle-row"><b>Elde (Toplamada)</b><span>Minnessiffra</span></div>
+    <div class="toggle-row"><b>Tek / Çift sayı</b><span>Udda / Jämnt tal</span></div>
+    <div class="toggle-row"><b>Gizli şifre / Şifreyi çöz</b><span>Hemlig kod / Knäck koden</span></div>
+    <div class="toggle-row"><b>Kalan (Bölmede)</b><span>Rest</span></div>
+    <div class="row-center"><button class="btn btn-primary" onclick="closeModal('glossaryModal')">Kapat (Stäng)</button></div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_SETTINGS = {
+  lang: 'both', bits: 5, timer: 0, showWeights: true, showHints: true, sound: true,
+  tabs: {
+    bin2dec: true, dec2bin: true, add: true, sub: true,
+    detective: true, cipher: true, pixel: true, lab: true, duel: true, bank: true
+  }
+};
+
+const TAB_DEFS = [
+  { id: 'bin2dec', icon: '🔦', tr: 'İkiliden Onluğa', sv: 'Binärt → Decimalt' },
+  { id: 'dec2bin', icon: '💡', tr: 'Onluktan İkiliye', sv: 'Decimalt → Binärt' },
+  { id: 'add', icon: '➕', tr: 'İkili Toplama', sv: 'Binär addition' },
+  { id: 'sub', icon: '➖', tr: 'İkili Çıkarma', sv: 'Binär subtraktion' },
+  { id: 'detective', icon: '🕵️', tr: 'Dedektif', sv: 'Detektiv' },
+  { id: 'cipher', icon: '🔐', tr: 'Gizli Şifre', sv: 'Hemlig kod' },
+  { id: 'pixel', icon: '🎨', tr: 'Piksel Sanatı', sv: 'Pixelkonst' },
+  { id: 'lab', icon: '🧪', tr: '8-Bit Lab', sv: 'Lamplabb' },
+  { id: 'duel', icon: '⚔️', tr: '2 Kişilik Düello', sv: 'Duell' },
+  { id: 'bank', icon: '📚', tr: '150 Soru Bankası', sv: '150 Frågor' }
+];
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ";
+const SECRET_WORDS = ["HEJ","MAT","SOL","KATT","KOD","BOK","SPEL","KUL","DAG","OYUN","OKUL","KEDI","ALEYNA"];
+const PIXEL_ARTS = [
+  { name: "Kalp (Hjärta)", rows: ["01010","11111","11111","01110","00100"] },
+  { name: "Gülen Yüz (Smiley)", rows: ["01010","01010","00000","10001","01110"] },
+  { name: "Ev (Hus)", rows: ["00100","01110","11111","01010","01110"] },
+  { name: "Yıldız (Stjärna)", rows: ["00100","01110","11111","01110","10001"] },
+  { name: "Yukarı Ok (Pil)", rows: ["00100","01110","11111","00100","00100"] },
+  { name: "Kupa (Pokal)", rows: ["11111","11111","01110","00100","01110"] },
+  { name: "Robot", rows: ["01110","10101","11111","01010","11011"] }
+];
+
+let settings = loadSettings();
+let currentTab = 'bin2dec';
+let score = 0, streak = 0, timerId = null, timeLeft = 0;
+let state = {};
+let solvedBank = {};
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem('binara_tal_v2');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { ...DEFAULT_SETTINGS, ...parsed, tabs: { ...DEFAULT_SETTINGS.tabs, ...(parsed.tabs || {}) } };
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+}
+function saveSettings() {
+  try { localStorage.setItem('binara_tal_v2', JSON.stringify(settings)); } catch (e) {}
+}
+
+function t(tr, sv) {
+  if (settings.lang === 'tr') return tr;
+  if (settings.lang === 'sv') return sv;
+  return `${tr} (${sv})`;
+}
+
+function beep(ok = true) {
+  if (!settings.sound) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = ok ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(ok ? 580 : 210, ctx.currentTime);
+    if (ok) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.19);
+  } catch (e) {}
+}
+
+function addPoints(ok) {
+  if (ok) { score += 10; streak++; beep(true); }
+  else { streak = 0; beep(false); }
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('streakVal').textContent = streak;
+}
+
+function toBin(n, len) { return n.toString(2).padStart(len, '0'); }
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function maxVal() { return (1 << settings.bits) - 1; }
+
+function updateHeaderTexts() {
+  document.getElementById('langBtn').textContent =
+    settings.lang === 'both' ? '🌐 TR + SV' : (settings.lang === 'tr' ? '🇹🇷 Sadece TR' : '🇸🇪 Endast SV');
+  [4,5,6].forEach(b => document.getElementById('bit'+b).classList.toggle('active', settings.bits === b));
+  document.querySelectorAll('[data-tr]').forEach(el => {
+    el.textContent = t(el.dataset.tr, el.dataset.sv);
+  });
+}
+
+function cycleLang() {
+  settings.lang = settings.lang === 'both' ? 'tr' : (settings.lang === 'tr' ? 'sv' : 'both');
+  saveSettings(); updateHeaderTexts(); renderTabs(); renderApp();
+}
+
+function setBits(b) {
+  settings.bits = b; saveSettings(); updateHeaderTexts(); initTab(currentTab);
+}
+
+function startTimerIfEnabled() {
+  clearInterval(timerId);
+  const box = document.getElementById('timerBox');
+  const timedTabs = ['bin2dec','dec2bin','add','sub','detective'];
+  if (settings.timer > 0 && timedTabs.includes(currentTab)) {
+    timeLeft = settings.timer;
+    box.style.display = 'block';
+    document.getElementById('timerVal').textContent = timeLeft;
+    timerId = setInterval(() => {
+      timeLeft--;
+      document.getElementById('timerVal').textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(timerId);
+        const fb = document.getElementById('fb');
+        if (fb) { fb.className = 'feedback err'; fb.textContent = '⏱️ ' + t('Süre doldu! Yeni soruya geçebilirsin.', 'Tiden är slut! Gå till nästa.'); }
+      }
+    }, 1000);
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const visible = TAB_DEFS.filter(x => settings.tabs[x.id]);
+  if (!visible.some(x => x.id === currentTab) && visible.length) currentTab = visible[0].id;
+  bar.innerHTML = visible.map(x =>
+    `<button class="tab-btn ${x.id===currentTab?'active':''}" onclick="initTab('${x.id}')">${x.icon} ${t(x.tr, x.sv)}</button>`
+  ).join('');
+}
+
+function openModal(id) {
+  if (id === 'teacherModal') renderTeacherPanel();
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  renderTabs(); renderApp();
+}
+
+function renderTeacherPanel() {
+  let html = `
+    <div class="toggle-row"><b>⏱️ Zamanlayıcı (Timer)</b>
+      <select onchange="settings.timer=+this.value;saveSettings();">
+        <option value="0" ${settings.timer===0?'selected':''}>Kapalı (Av)</option>
+        <option value="30" ${settings.timer===30?'selected':''}>30 sn</option>
+        <option value="60" ${settings.timer===60?'selected':''}>60 sn</option>
+        <option value="120" ${settings.timer===120?'selected':''}>120 sn</option>
+      </select>
+    </div>
+    <div class="toggle-row"><b>🔢 Basamak Değerlerini Göster (16, 8, 4, 2, 1)</b>
+      <div class="switch ${settings.showWeights?'on':''}" onclick="settings.showWeights=!settings.showWeights;saveSettings();renderTeacherPanel();"></div>
+    </div>
+    <div class="toggle-row"><b>💡 İpucu Butonunu Göster (Ledtråd)</b>
+      <div class="switch ${settings.showHints?'on':''}" onclick="settings.showHints=!settings.showHints;saveSettings();renderTeacherPanel();"></div>
+    </div>
+    <div class="toggle-row"><b>🔊 Ses Efektleri (Ljud)</b>
+      <div class="switch ${settings.sound?'on':''}" onclick="settings.sound=!settings.sound;saveSettings();renderTeacherPanel();"></div>
+    </div>
+    <h3 style="margin:14px 0 4px;color:var(--gold);">Aktif Modüller (Aktiva lägen)</h3>
+  `;
+  TAB_DEFS.forEach(tb => {
+    html += `<div class="toggle-row"><span>${tb.icon} ${tb.tr} (${tb.sv})</span>
+      <div class="switch ${settings.tabs[tb.id]?'on':''}" onclick="toggleTabSetting('${tb.id}')"></div>
+    </div>`;
+  });
+  document.getElementById('teacherOptions').innerHTML = html;
+}
+function toggleTabSetting(id) {
+  const activeCount = Object.values(settings.tabs).filter(Boolean).length;
+  if (settings.tabs[id] && activeCount <= 1) return;
+  settings.tabs[id] = !settings.tabs[id];
+  saveSettings(); renderTeacherPanel();
+}
+
+function initTab(id) {
+  currentTab = id;
+  if (id === 'bin2dec') newBin2Dec();
+  else if (id === 'dec2bin') newDec2Bin();
+  else if (id === 'add') newAdd();
+  else if (id === 'sub') newSub();
+  else if (id === 'detective') newDetective();
+  else if (id === 'cipher') { state = { text: 'ALEYNA', quizWord: SECRET_WORDS[rand(0,SECRET_WORDS.length-1)], mode: 'encode', fb: '' }; }
+  else if (id === 'pixel') { state = { artIdx: 0, free: false, grid: Array.from({length:5},()=>Array(5).fill(0)), fb: '' }; }
+  else if (id === 'lab') { state = { val: 19 }; }
+  else if (id === 'duel') { initDuel(); }
+  else if (id === 'bank') { state = { cat: 'all', page: 0, showAns: false }; }
+  renderTabs();
+  renderApp();
+  startTimerIfEnabled();
+}
+
+function lampHTML(bitsArr, clickable, onClickFn) {
+  const n = bitsArr.length;
+  return `<div class="lamps">` + bitsArr.map((b, i) => {
+    const w = 1 << (n - 1 - i);
+    return `<div class="lamp ${b?'on':''} ${clickable?'':'readonly'}" ${clickable?`onclick="${onClickFn}(${i})"`:''}>
+      ${settings.showWeights ? `<div class="w">${w}</div>` : ''}
+      <div class="bulb">${b ? '💡' : '⚫'}</div>
+      <div class="bit">${b}</div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+/* 1. BIN -> DEC */
+function newBin2Dec() {
+  const target = rand(1, maxVal());
+  state = { target, input: '', fb: '', fbClass: '' };
+}
+function b2dKey(k) {
+  if (k === 'C') state.input = '';
+  else if (k === 'B') state.input = state.input.slice(0,-1);
+  else if (state.input.length < 3) state.input += k;
+  renderApp();
+}
+function checkBin2Dec() {
+  const val = parseInt(state.input, 10);
+  if (val === state.target) {
+    addPoints(true);
+    state.fb = `✅ ${t('Harika! Doğru cevap','Toppen! Rätt svar')}: ${state.target}`;
+    state.fbClass = 'ok';
+  } else {
+    addPoints(false);
+    state.fb = `❌ ${t('Tekrar dene! Yanan lambaların puanlarını topla.','Försök igen! Addera de tända lamporna.')}`;
+    state.fbClass = 'err';
+  }
+  renderApp();
+}
+function hintBin2Dec() {
+  const bits = toBin(state.target, settings.bits).split('').map(Number);
+  const parts = bits.map((b,i)=> b ? (1<<(settings.bits-1-i)) : 0).filter(Boolean);
+  state.fb = `💡 ${t('Yanan lambalar','Tända lampor')}: ${parts.join(' + ')} = ?`;
+  state.fbClass = 'info'; renderApp();
+}
+
+/* 2. DEC -> BIN */
+function newDec2Bin() {
+  state = { target: rand(1, maxVal()), arr: Array(settings.bits).fill(0), fb: '', fbClass: '' };
+}
+function toggleDec2Bin(i) { state.arr[i] = state.arr[i] ? 0 : 1; renderApp(); }
+function checkDec2Bin() {
+  const cur = parseInt(state.arr.join(''), 2);
+  if (cur === state.target) {
+    addPoints(true);
+    state.fb = `✅ ${t('Süper!','Bra jobbat!')} ${state.target} = ${state.arr.join('')}₂`;
+    state.fbClass = 'ok';
+  } else {
+    addPoints(false);
+    state.fb = `❌ ${t('Şu anki toplamın','Din summa nu')}: ${cur}. ${t('Hedef','Mål')}: ${state.target}`;
+    state.fbClass = 'err';
+  }
+  renderApp();
+}
+function hintDec2Bin() {
+  let rem = state.target, firstW = 1;
+  for (let i = settings.bits - 1; i >= 0; i--) { if ((1<<i) <= rem) { firstW = 1<<i; break; } }
+  state.fb = `💡 ${t('En büyük lamba olarak','Börja med lampan')} ${firstW} ${t('ile başla!','!')}`;
+  state.fbClass = 'info'; renderApp();
+}
+
+/* 3. ADDITION */
+function newAdd() {
+  const max = maxVal();
+  const a = rand(1, Math.max(3, Math.floor(max * 0.7)));
+  const b = rand(1, Math.max(3, Math.floor(max * 0.7)));
+  const cols = settings.bits + 1;
+  state = { a, b, cols, carry: Array(cols).fill(0), ans: Array(cols).fill(0), fb: '', fbClass: '' };
+}
+function toggleCarry(i) { state.carry[i] = state.carry[i] ? 0 : 1; renderApp(); }
+function toggleAddAns(i) { state.ans[i] = state.ans[i] ? 0 : 1; renderApp(); }
+function checkAdd() {
+  const user = parseInt(state.ans.join(''), 2);
+  const exp = state.a + state.b;
+  if (user === exp) {
+    addPoints(true);
+    state.fb = `✅ ${t('Doğru!','Rätt!')} ${state.a} + ${state.b} = ${exp} (${toBin(exp, state.cols)}₂)`;
+    state.fbClass = 'ok';
+  } else {
+    addPoints(false);
+    state.fb = `❌ ${t('Sonucun','Ditt svar')}: ${user}. ${t('1+1=10 (0 yaz, elde 1) kuralını kontrol et!','Kolla minnessiffrorna (1+1=10)!')}`;
+    state.fbClass = 'err';
+  }
+  renderApp();
+}
+function hintAdd() {
+  state.fb = `💡 ${t('Sağlama ipucu','Kontroll')}: ${toBin(state.a,settings.bits)}₂ = ${state.a}, ${toBin(state.b,settings.bits)}₂ = ${state.b}`;
+  state.fbClass = 'info'; renderApp();
+}
+
+/* 4. SUBTRACTION */
+function newSub() {
+  const a = rand(4, maxVal());
+  const b = rand(1, a - 1);
+  state = { a, b, cols: settings.bits, ans: Array(settings.bits).fill(0), fb: '', fbClass: '' };
+}
+function toggleSubAns(i) { state.ans[i] = state.ans[i] ? 0 : 1; renderApp(); }
+function checkSub() {
+  const user = parseInt(state.ans.join(''), 2);
+  const exp = state.a - state.b;
+  if (user === exp) {
+    addPoints(true);
+    state.fb = `✅ ${t('Harika!','Utmärkt!')} ${state.a} - ${state.b} = ${exp} (${toBin(exp, state.cols)}₂)`;
+    state.fbClass = 'ok';
+  } else {
+    addPoints(false);
+    state.fb = `❌ ${t('Sonucun','Ditt svar')}: ${user}. ${t('Tekrar dene!','Försök igen!')}`;
+    state.fbClass = 'err';
+  }
+  renderApp();
+}
+
+/* 5. DETECTIVE */
+function newDetective() {
+  const type = Math.random() < 0.5 ? 'parity' : 'compare';
+  if (type === 'parity') {
+    const n = rand(10, 127);
+    state = { type, n, fb: '', fbClass: '' };
+  } else {
+    let a = rand(2, maxVal()), b = rand(2, maxVal());
+    while (a === b) b = rand(2, maxVal());
+    state = { type, a, b, fb: '', fbClass: '' };
+  }
+}
+function answerDetective(choice) {
+  let ok = false;
+  if (state.type === 'parity') {
+    ok = (choice === 'odd' && state.n % 2 === 1) || (choice === 'even' && state.n % 2 === 0);
+    state.fb = ok
+      ? `✅ ${t('Doğru! En sağdaki rakam','Rätt! Sista siffran är')} ${state.n%2} → ${state.n%2 ? t('Tek','Udda') : t('Çift','Jämnt')} (${state.n})`
+      : `❌ ${t('İpucu: Sadece en sağdaki rakama bak! 1=Tek, 0=Çift.','Tips: Kolla bara sista siffran! 1=Udda, 0=Jämnt.')}`;
+  } else {
+    ok = (choice === 'A' && state.a > state.b) || (choice === 'B' && state.b > state.a);
+    state.fb = ok
+      ? `✅ ${t('Doğru!','Rätt!')} (${state.a} vs ${state.b})`
+      : `❌ ${t('Yanlış!','Fel!')} ${toBin(state.a,settings.bits)}₂=${state.a}, ${toBin(state.b,settings.bits)}₂=${state.b}`;
+  }
+  state.fbClass = ok ? 'ok' : 'err';
+  addPoints(ok); renderApp();
+}
+
+/* 6. CIPHER */
+function normChar(ch) {
+  const map = {'ç':'C','Ç':'C','ğ':'G','Ğ':'G','ı':'I','İ':'I','i':'I','ö':'Ö','Ö':'Ö','ş':'S','Ş':'S','ü':'U','Ü':'U','å':'Å','Å':'Å','ä':'Ä','Ä':'Ä'};
+  const c = map[ch] || ch.toUpperCase();
+  return ALPHABET.indexOf(c) >= 0 ? c : '';
+}
+function checkCipherQuiz() {
+  const inp = (document.getElementById('cipherAns')?.value || '').trim().toUpperCase();
+  if (inp === state.quizWord) {
+    addPoints(true);
+    state.fb = `✅ ${t('Şifre çözüldü! Kelime','Kod knäckt! Ordet är')}: ${state.quizWord}`;
+    state.fbClass = 'ok';
+  } else {
+    addPoints(false);
+    state.fb = `❌ ${t('Tekrar dene! Her 5-bitlik bloğu sayıya çevirip harfi bul.','Försök igen! Räkna ut varje bokstavs nummer.')}`;
+    state.fbClass = 'err';
+  }
+  renderApp();
+}
+
+/* 7. PIXEL ART */
+function togglePixel(r, c) {
+  state.grid[r][c] = state.grid[r][c] ? 0 : 1;
+  if (!state.free) {
+    const target = PIXEL_ARTS[state.artIdx].rows;
+    const done = target.every((row, ri) => state.grid[ri].join('') === row);
+    if (done) {
+      addPoints(true);
+      state.fb = `🎉 ${t('Tebrikler! Gizli şekil','Grattis! Bilden är')}: ${PIXEL_ARTS[state.artIdx].name}`;
+      state.fbClass = 'ok';
+    }
+  }
+  renderApp();
+}
+
+/* 9. DUEL */
+function initDuel() {
+  state = { p1: 0, p2: 0, turn: 1, round: 1, maxRounds: 6, mode: 'bin2dec', target: rand(1, maxVal()), arr: Array(settings.bits).fill(0), input: '', fb: '', over: false };
+}
+function nextDuelTurn() {
+  if (state.round >= state.maxRounds) { state.over = true; renderApp(); return; }
+  state.round++;
+  state.turn = state.turn === 1 ? 2 : 1;
+  state.mode = state.round % 2 === 1 ? 'bin2dec' : 'dec2bin';
+  state.target = rand(1, maxVal());
+  state.arr = Array(settings.bits).fill(0);
+  state.input = '';
+  renderApp();
+}
+function submitDuel() {
+  let ok = false;
+  if (state.mode === 'bin2dec') ok = parseInt(state.input, 10) === state.target;
+  else ok = parseInt(state.arr.join(''), 2) === state.target;
+  if (ok) {
+    if (state.turn === 1) state.p1 += 10; else state.p2 += 10;
+    beep(true);
+    state.fb = `✅ ${t('Oyuncu','Spelare')} ${state.turn} +10!`;
+  } else {
+    beep(false);
+    state.fb = `❌ ${t('Doğru cevap','Rätt svar')}: ${state.target} (${toBin(state.target,settings.bits)}₂)`;
+  }
+  nextDuelTurn();
+}
+
+/* 10. QUESTION BANK (150 QUESTIONS) */
+function buildBank() {
+  const list = [];
+  let id = 1;
+  // 1-35: Bin -> Dec
+  for (let i = 1; i <= 35; i++) {
+    const n = ((i * 7 + 3) % 62) + 1;
+    const len = n > 31 ? 6 : (n > 15 ? 5 : 4);
+    list.push({ id: id++, cat: 'bin2dec', q: `${toBin(n, len)}₂ = ? (10'luk / Decimalt)`, ans: String(n) });
+  }
+  // 36-70: Dec -> Bin
+  for (let i = 1; i <= 35; i++) {
+    const n = ((i * 5 + 2) % 62) + 1;
+    list.push({ id: id++, cat: 'dec2bin', q: `${n}₁₀ = ? (İkili / Binärt)`, ans: n.toString(2) });
+  }
+  // 71-105: Addition
+  for (let i = 1; i <= 35; i++) {
+    const a = (i % 15) + 2;
+    const b = ((i * 3) % 13) + 1;
+    list.push({ id: id++, cat: 'add', q: `${a.toString(2)}₂ + ${b.toString(2)}₂ = ? (İkili / Binärt)`, ans: (a + b).toString(2) });
+  }
+  // 106-130: Parity & Logic
+  for (let i = 1; i <= 25; i++) {
+    const n = (i * 9 + 4) % 95 + 10;
+    const isOdd = n % 2 === 1;
+    list.push({ id: id++, cat: 'logic', q: `${n.toString(2)}₂ ${t('tek mi çift mi? (tek / çift)','udda eller jämnt? (tek / çift)')}`, ans: isOdd ? 'tek' : 'çift', alt: isOdd ? 'udda' : 'jämnt' });
+  }
+  // 131-150: Cipher
+  for (let i = 0; i < 20; i++) {
+    const idx = (i * 3) % 26;
+    const ch = ALPHABET[idx];
+    list.push({ id: id++, cat: 'cipher', q: `🔐 ${toBin(idx + 1, 5)}₂ ${t('hangi harftir?','vilken bokstav är det?')}`, ans: ch });
+  }
+  return list;
+}
+const QUESTION_BANK = buildBank();
+
+function checkBankItem(qid) {
+  const item = QUESTION_BANK.find(x => x.id === qid);
+  const el = document.getElementById('bq_' + qid);
+  if (!el || !item) return;
+  const val = el.value.trim().toLowerCase().replace(/^0+(?=\d)/, '');
+  const exp = item.ans.toLowerCase();
+  const ok = (val === exp) || (item.alt && val === item.alt);
+  if (ok) { solvedBank[qid] = true; addPoints(true); }
+  else { addPoints(false); el.style.borderColor = 'var(--red)'; }
+  renderApp();
+}
+
+/* RENDER */
+function renderApp() {
+  const app = document.getElementById('app');
+  if (currentTab === 'bin2dec') {
+    const bits = toBin(state.target, settings.bits).split('').map(Number);
+    app.innerHTML = `<div class="panel">
+      <h2 class="panel-title">🔦 ${t('İkiliden Onluğa Çevir','Omvandla Binärt → Decimalt')}</h2>
+      <p class="panel-sub">${t('Yanan lambaların (1) puanlarını topla ve sonucu yaz.','Addera värdet på de tända lamporna (1) och skriv talet.')}</p>
+      ${lampHTML(bits, false, '')}
+      <div class="row-center">
+        <input type="text" readonly value="${state.input || '?'}" style="width:120px;font-size:1.6rem;">
+      </div>
+      <div class="keypad">
+        ${['1','2','3','4','5','6','7','8','9','0','B','C'].map(k=>
+          `<button onclick="b2dKey('${k}')">${k==='B'?'⌫':(k==='C'?'Sil':k)}</button>`
+        ).join('')}
+      </div>
+      <div class="row-center">
+        <button class="btn btn-green" onclick="checkBin2Dec()">✅ ${t('Kontrol Et','Rätta')}</button>
+        ${settings.showHints ? `<button class="btn btn-purple" onclick="hintBin2Dec()">💡 ${t('İpucu','Ledtråd')}</button>` : ''}
+        <button class="btn btn-primary" onclick="newBin2Dec();renderApp();startTimerIfEnabled();">➡️ ${t('Yeni Soru','Nästa')}</button>
+      </div>
+      ${state.fb ? `<div id="fb" class="feedback ${state.fbClass}">${state.fb}</div>` : '<div id="fb"></div>'}
+    </div>`;
+  }
+  else if (currentTab === 'dec2bin') {
+    app.innerHTML = `<div class="panel">
+      <h2 class="panel-title">💡 ${t('Onluktan İkiliye Çevir','Omvandla Decimalt → Binärt')}</h2>
+      <p class="panel-sub">${t('Aşağıdaki sayıyı elde etmek için doğru lambalara dokunup yak!','Tänd rätt lampor för att bygga talet nedan!')}</p>
+      <div class="big-target">${state.target}</div>
+      ${lampHTML(state.arr, true, 'toggleDec2Bin')}
+      <div class="row-center">
+        <button class="btn btn-green" onclick="checkDec2Bin()">✅ ${t('Kontrol Et','Rätta')}</button>
+        ${settings.showHints ? `<button class="btn btn-purple" onclick="hintDec2Bin()">💡 ${t('İpucu','Ledtråd')}</button>` : ''}
+        <button class="btn btn-primary" onclick="newDec2Bin();renderApp();startTimerIfEnabled();">➡️ ${t('Yeni Soru','Nästa')}</button>
+      </div>
+      ${state.fb ? `<div id="fb" class="feedback ${state.fbClass}">${state.fb}</div>` : '<div id="fb"></div>'}
+    </div>`;
+  }
+  else if (currentTab === 'add') {
+    const aBits = toBin(state.a, state.cols).split('');
+    const bBits = toBin(state.b, state.cols).split('');
+    app.innerHTML = `<div class="panel">
+      <h2 class="panel-title">➕ ${t('İkili Toplama','Binär addition')}</h2>
+      <p class="panel-sub">${t('Üstteki mor kutulara elde (1) koyabilir, alttaki kutulara tıklayarak sonucu yazabilirsin. (1+1=10)','Klicka på de lila rutorna för minnessiffra och de nedre för svaret.')}</p>
+      <div class="row-center">
+        <div class="math-grid">
+          <div class="math-row">
+            <div class="mcell op" style="font-size:0.75rem;color:#a5b4fc;">Elde</div>
+            ${state.carry.map((c,i)=>`<div class="mcell carry ${c?'on':''}" onclick="toggleCarry(${i})">${c?'1':'·'}</div>`).join('')}
+          </div>
+          <div class="math-row">
+            <div class="mcell op"></div>
+            ${aBits.map(x=>`<div class="mcell">${x}</div>`).join('')}
+          </div>
+          <div class="math-row">
+            <div class="mcell op">+</div>
+            ${bBits.map(x=>`<div class="mcell">${x}</div>`).join('')}
+          </div>
+          <div class="divider-line"></div>
+          <div class="math-row">
+            <div class="mcell op">=</div>
+            ${state.ans.map((x,i)=>`<div class="mcell ans ${x?'on':''}" onclick="toggleAddAns(${i})">${x}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="row-center">
+        <button class="btn btn-green" onclick="checkAdd()">✅ ${t('Kontrol Et','Rätta')}</button>
+        ${settings.showHints ? `<button class="btn btn-purple" onclick="hintAdd()">💡 ${t('İpucu','Ledtråd')}</button>` : ''}
+        <button class="btn btn-primary" onclick="newAdd();renderApp();startTimerIfEnabled();">➡️ ${t('Yeni Soru','Nästa')}</button>
+      </div>
+      ${state.fb ? `<div id="fb" class="feedback ${state.fbClass}">${state.fb}</div>` : '<div id="fb"></div>'}
+    </div>`;
+  }
+  else if (currentTab === 'sub') {
+    const aBits = toBin(state.a, state.cols).split('');
+    const bBits = toBin(state.b, state.cols).split('');
+    app.innerHTML = `<div class="panel">
+      <h2 class="panel-title">➖ ${t('İkili Çıkarma','Binär subtraktion')}</h2>
+      <p class="panel-sub">${t('Üstteki sayıdan alttakini çıkar ve sonuç kutularına dokun.','Subtrahera talen och klicka på svarsrutorna.')}</p>
+      <div class="row-center">
+        <div class="math-grid">
+          <div class="math-row"><div class="mcell op"></div>${aBits.map(x=>`<div class="mcell">${x}</div>`).join('')}</div>
+          <div class="math-row"><div class="mcell op">-</div>${bBits.map(x=>`<div class="mcell">${x}</div>`).join('')}</div>
+          <div class="divider-line"></div>
+          <div class="math-row"><div class="mcell op">=</div>${state.ans.map((x,i)=>`<div class="mcell ans ${x?'on':''}" onclick="toggleSubAns(${i})">${x}</div>`).join('')}</div>
+        </div>
+      </div>
+      <div class="row-center">
+        <button class="btn btn-green" onclick="checkSub()">✅ ${t('Kontrol Et','Rätta')}</button>
+        <button class="btn btn-primary" onclick="newSub();renderApp();startTimerIfEnabled();">➡️ ${t('Yeni Soru','Nästa')}</button>
+      </div>
+      ${state.fb ? `<div id="fb" class="feedback ${state.fbClass}">${state.fb}</div>` : '<div id="fb"></div>'}
+    </div>`;
+  }
+  else if (currentTab === 'detective') {
+    if (state.type === 'parity') {
+      app.innerHTML = `<div class="panel">
+        <h2 class="panel-title">🕵️ ${t('Dedektif: Tek mi Çift mi?','Detektiv: Udda eller jämnt?')}</h2>
+        <p class="panel-sub">${t('Hiç hesap yapmadan 1 saniyede bil!','Gissa på 1 sekund utan att räkna!')}</p>
+        <div class="big-target">${state.n.toString(2)}₂</div>
+        <div class="row-center">
+          <button class="btn btn-orange" onclick="answerDetective('odd')">⚡ ${t('TEK SAYI','UDDA TAL')}</button>
+          <button class="btn btn-primary" onclick="answerDetective('even')">⚖️ ${t('ÇİFT SAYI','JÄMNT TAL')}</button>
+          <button class="btn" onclick="newDetective();renderApp();">➡️ ${t('Yeni','Nästa')}</button>
+        </div>
+        ${state.fb ? `<div id="fb" class="feedback ${state.fbClass}">${state.fb}</div>` : '<div id="fb"></div>'}
+      </div>`;
+    } else {
+      app.innerHTML = `<div class="panel">
+        <h2 class="panel-title">🕵️ ${t('Dedektif: Hangisi Daha Büyük?','Detektiv: Vilket tal är störst?')}</h2>
+        <p class="panel-sub">${t('Büyük olan ikili sayıyı seç!','Välj det största binära talet!')}</p>
+        <div class="row-center" style="gap:16px;">
+          <button class="btn btn-primary" style="font-size:1.5rem;padding:18px 26px;" onclick="answerDetective('A')">${toBin(state.a,settings.bits)}₂</button>
+          <span style="font-weight:900;color:var(--gold);">VS</span>
+          <button class="btn btn-purple" style="font-size:1.5rem;padding:18px 26px;" onclick="answerDetective('B')">${toBin(state.b,settings.bits)}₂</button>
+        </div>
+        <div class="row-center"><button class="btn" onclick="newDetective();renderApp();">➡️ ${t('Yeni','Nästa')}</button></div>
+        ${state.fb ? `<div id="fb" class="feedback ${state.fbClass}">${state.fb}</div>` : '<div id="fb"></div>'}
+      </div>`;
+    }
+  }
+  else if (currentTab === 'cipher') {
+    const letters = (state.text || '').split('').map(normChar).filter(Boolean);
+    const quizCards = state.quizWord.split('').map(ch => {
+      const idx = ALPHABET.indexOf(ch) + 1;
+      return `<div class="ccard"><div class="bin">${toBin(idx,5)}</div><div class="num">?</div></div>`;
+    }).join('');
+    app.innerHTML = `<div class="panel">
+      <h2 class="panel-title">🔐 ${t('Gizli Şifre & İsim Kodla','Hemlig kod & Skriv ditt namn')}</h2>
+      <div class="row-center">
+        <button class="btn ${state.mode==='encode'?'btn-primary':''}" onclick="state.mode='encode';renderApp();">✍️ ${t('İsim Şifrele','Koda namn')}</button>
+        <button class="btn ${state.mode==='quiz'?'btn-purple':''}" onclick="state.mode='quiz';state.fb='';renderApp();">🧩 ${t('Şifre Çözme Oyunu','Knäck koden')}</button>
+      </div>
+      ${state.mode === 'encode' ? `
+        <div class="row-center">
+          <input type="text" maxlength="14" value="${state.text}" placeholder="İsim yaz..." oninput="state.text=this.value;renderApp();">
+        </div>
+        <div class="cipher-cards">
+          ${letters.map(ch => {
+            const num = ALPHABET.indexOf(ch) + 1;
+            return `<div class="ccard"><div class="ch">${ch}</div><div class="num">#${num}</div><div class="bin">${toBin(num,5)}</div></div>`;
+          }).join('')}
+        </div>
+        <p style="text-align:center;color:var(--muted);font-size:0.85rem;">A=1 ... Z=26, Å=27, Ä=28, Ö=29 (5-bit: 16-8-4-2-1)</p>
+      ` : `
+        <p class="panel-sub" style="text-align:center;">${t('Aşağıdaki 5-bitlik gizli kelimeyi çöz (A=1, B=2, C=3...)','Knäck det hemliga ordet nedan (A=1, B=2, C=3...)')}</p>
+        <div class="cipher-cards">${quizCards}</div>
+        <div class="row-center">
+          <input id="cipherAns" type="text" placeholder="Kelimeyi yaz...">
+          <button class="btn btn-green" onclick="checkCipherQuiz()">✅ ${t('Çöz','Rätta')}</button>
+          <button class="btn btn-primary" onclick="state.quizWord=SECRET_WORDS[rand(0,SECRET_WORDS.length-1)];state.fb='';renderApp();">➡️ ${t('Yeni Kelime','Nytt ord')}</button>
+        </div>
+        ${state.fb ? `<div class="feedback ${state.fbClass}">${state.fb}</div>` : ''}
+      `}
+    </div>`;
+  }
+  else if (currentTab === 'pixel') {
+    const art = PIXEL_ARTS[state.artIdx];
+    let gridHtml = '';
+    for (let r = 0; r < 5; r++) {
+      const code = state.free ? state.grid[r].join('') : art.rows[r];
+      gridHtml += `<div class="px-code">${code}</div>`;
+      for (let c = 0; c < 5; c++) {
+        gridHtml += `<div class="px-cell ${state.grid[r][c]?'on':''}" onclick="togglePixel(${r},${c})"></div>`;
+      }
+    }
+    app.innerHTML = `<div class="panel">
+      <h2 class="panel-title">🎨 ${t('İkili Piksel Sanatı','Binär Pixelkonst')}</h2>
+      <p class="panel-sub">${t('Soldaki kodda 1 olan kareleri boya, 0 olanları boş bırak!','Färglägg rutorna med 1 och lämna 0 tomma!')}</p>
+      <div class="row-center">
+        <button class="btn ${!state.free?'btn-primary':''}" onclick="state.free=false;state.grid=Array.from({length:5},()=>Array(5).fill(0));state.fb='';renderApp();">🧩 ${t('Gizli Resim','Hemlig bild')}</button>
+        <button class="btn ${state.free?'btn-purple':''}" onclick="state.free=true;state.grid=Array.from({length:5},()=>Array(5).fill(0));state.fb='';renderApp();">✏️ ${t('Serbest Çizim','Fri ritning')}</button>
+        ${!state.free ? `<select onchange="state.artIdx=+this.value;state.grid=Array.from({length:5},()=>Array(5).fill(0));state.fb='';renderApp();">
+          ${PIXEL_ARTS.map((a,i)=>`<option value="${i}" ${i===state.artIdx?'selected':''}>${t('Resim','Bild')} #${i+1}</option>`).join('')}
+        </select>` : ''}
+        <button class="btn btn-red" onclick="state.grid=Array.from({length:5},()=>Array(5).fill(0));state.fb='';renderApp();">🗑️ ${t('Temizle','Rensa')}</button>
+      </div>
+      <div class="pixel-wrap"><div class="pixel-grid">${gridHtml}</div></div>
+      ${state.fb ? `<div class="feedback ${state.fbClass}">${state.fb}</div>` : ''}
+    </div>`;
+  }
+  else if (currentTab === 'lab') {
+    const bits = toBin(state.val, 8).split('').map(Number);
+    const terms = bits.map((b,i)=> b ? (1<<(7-i)) : 0).filter(Boolean);
+    const ch = (state.val >= 1 && state.val <= 29) ? ALPHABET[state.val - 1] : '—';
+    app.innerHTML = `<div class="panel">
+      <h2 class="panel-title">🧪 ${t('8-Bit Lamba Laboratuvarı','8-Bit Lamplabb')}</h2>
+      <p class="panel-sub">${t('Lambalara tıkla veya +1/-1 butonlarıyla ikili saymanın nasıl çalıştığını gör!','Klicka på lamporna eller tryck +1/-1 för att se hur binära tal räknar!')}</p>
+      ${lampHTML(bits, true, 'toggleLabBit')}
+      <div class="big-target">${state.val} <span style="font-size:1.1rem;color:var(--gold);">= ${toBin(state.val,8)}₂</span></div>
+      <p style="text-align:center;font-weight:700;color:#bae6fd;">
+        ${terms.length ? terms.join(' + ') + ' = ' + state.val : '0'} &nbsp;|&nbsp;
+        ${state.val % 2 ? t('Tek','Udda') : t('Çift','Jämnt')} &nbsp;|&nbsp;
+        ${t('Harf','Bokstav')}: <b style="color:var(--gold);">${ch}</b>
+      </p>
+      <div class="row-center">
+        <button class="btn btn-orange" onclick="state.val=(state.val+255)%256;renderApp();">-1</button>
+        <button class="btn btn-green" onclick="state.val=(state.val+1)%256;renderApp();">+1</button>
+        <button class="btn btn-purple" onclick="state.val=rand(1,255);renderApp();">🎲 ${t('Rastgele','Slumpa')}</button>
+        <button class="btn btn-red" onclick="state.val=0;renderApp();">0️⃣ ${t('Sıfırla','Nollställ')}</button>
+      </div>
+    </div>`;
+  }
+  else if (currentTab === 'duel') {
+    if (state.over) {
+      const winner = state.p1 > state.p2 ? '🏆 Oyuncu 1 (Spelare 1)' : (state.p2 > state.p1 ? '🏆 Oyuncu 2 (Spelare 2)' : '🤝 Berabere (Oavgjort)');
+      app.innerHTML = `<div class="panel" style="text-align:center;">
+        <h2>⚔️ ${t('Düello Bitti!','Duellen är slut!')}</h2>
+        <div class="big-target">${winner}</div>
+        <p>Oyuncu 1: <b>${state.p1}</b> — Oyuncu 2: <b>${state.p2}</b></p>
+        <button class="btn btn-green" onclick="initDuel();renderApp();">🔄 ${t('Tekrar Oyna','Spela igen')}</button>
+      </div>`;
+    } else {
+      const bits = toBin(state.target, settings.bits).split('').map(Number);
+      app.innerHTML = `<div class="panel">
+        <h2 class="panel-title">⚔️ ${t('2 Kişilik Düello','Duell (2 Spelare)')} • Tur ${state.round}/${state.maxRounds}</h2>
+        <div class="duel-scores">
+          <div class="pbox ${state.turn===1?'turn':''}">👤 ${t('Oyuncu 1','Spelare 1')}<br><b style="font-size:1.6rem;color:var(--gold);">${state.p1}</b></div>
+          <div class="pbox ${state.turn===2?'turn':''}">👤 ${t('Oyuncu 2','Spelare 2')}<br><b style="font-size:1.6rem;color:var(--gold);">${state.p2}</b></div>
+        </div>
+        ${state.mode === 'bin2dec' ? `
+          <p style="text-align:center;font-weight:700;">${t('Sıra Oyuncu','Tur för Spelare')} ${state.turn}: ${t('Bu sayı kaç?','Vilket tal är det här?')}</p>
+          ${lampHTML(bits, false, '')}
+          <div class="row-center">
+            <input type="number" value="${state.input}" oninput="state.input=this.value" placeholder="Sayı yaz">
+            <button class="btn btn-green" onclick="submitDuel()">✅ ${t('Gönder','Svara')}</button>
+          </div>
+        ` : `
+          <p style="text-align:center;font-weight:700;">${t('Sıra Oyuncu','Tur för Spelare')} ${state.turn}: <b>${state.target}</b> ${t('sayısını yak!','bygg talet!')}</p>
+          ${lampHTML(state.arr, true, 'toggleDuelBit')}
+          <div class="row-center"><button class="btn btn-green" onclick="submitDuel()">✅ ${t('Gönder','Svara')}</button></div>
+        `}
+        ${state.fb ? `<div class="feedback info">${state.fb}</div>` : ''}
+      </div>`;
+    }
+  }
+  else if (currentTab === 'bank') {
+    const filtered = state.cat === 'all' ? QUESTION_BANK : QUESTION_BANK.filter(x => x.cat === state.cat);
+    const pageSize = 15;
+    const totalPages = Math.ceil(filtered.length / pageSize);
+    if (state.page >= totalPages) state.page = 0;
+    const slice = filtered.slice(state.page * pageSize, (state.page + 1) * pageSize);
+    const solvedCount = Object.keys(solvedBank).length;
+    app.innerHTML = `<div class="panel">
+      <h2 class="panel-title">📚 ${t('150 Soruluk İnteraktif Banka','Interaktiv Frågebank (150 frågor)')}</h2>
+      <p class="panel-sub">${t('Çözülen','Lösta')}: <b>${solvedCount} / 150</b></p>
+      <div class="row-center">
+        <select onchange="state.cat=this.value;state.page=0;renderApp();">
+          <option value="all" ${state.cat==='all'?'selected':''}>Tümü / Alla (150)</option>
+          <option value="bin2dec" ${state.cat==='bin2dec'?'selected':''}>İkili → Onluk (35)</option>
+          <option value="dec2bin" ${state.cat==='dec2bin'?'selected':''}>Onluk → İkili (35)</option>
+          <option value="add" ${state.cat==='add'?'selected':''}>İkili Toplama (35)</option>
+          <option value="logic" ${state.cat==='logic'?'selected':''}>Tek / Çift (25)</option>
+          <option value="cipher" ${state.cat==='cipher'?'selected':''}>Gizli Harf (20)</option>
+        </select>
+        <button class="btn btn-purple" onclick="state.showAns=!state.showAns;renderApp();">
+          👁️ ${state.showAns ? t('Cevapları Gizle','Dölj facit') : t('Cevap Anahtarı','Visa facit')}
+        </button>
+      </div>
+      <div class="qbank-list">
+        ${slice.map(item => `
+          <div class="qitem ${solvedBank[item.id]?'solved':''}">
+            <div><b>#${item.id}.</b> ${item.q} ${state.showAns ? `<span style="color:var(--gold);margin-left:8px;">[${item.ans}]</span>` : ''}</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${solvedBank[item.id] ? '<span style="color:var(--green);font-weight:800;">✅ Doğru</span>' : `
+                <input id="bq_${item.id}" type="text" style="width:110px;padding:6px;font-size:0.95rem;" placeholder="Cevap">
+                <button class="btn btn-green" style="padding:7px 12px;" onclick="checkBankItem(${item.id})">Kontrol</button>
+              `}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="row-center" style="margin-top:16px;">
+        <button class="btn" onclick="if(state.page>0){state.page--;renderApp();}">◀️ Önceki</button>
+        <span>Sayfa <b>${state.page+1} / ${totalPages}</b></span>
+        <button class="btn" onclick="if(state.page<${totalPages-1}){state.page++;renderApp();}">Sonraki ▶️</button>
+      </div>
+    </div>`;
+  }
+}
+
+function toggleLabBit(i) { state.val ^= (1 << (7 - i)); renderApp(); }
+function toggleDuelBit(i) { state.arr[i] = state.arr[i] ? 0 : 1; renderApp(); }
+
+updateHeaderTexts();
+initTab('bin2dec');
+</script>
+</body>
+</html>
